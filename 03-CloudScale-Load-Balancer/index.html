@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CloudScale demonstrates a load-balanced AWS web hosting architecture using Amazon EC2, Red Hat Enterprise Linux 10, Apache HTTP Server, and an AWS Application Load Balancer." />
+  <title>CloudScale | AWS Load Balanced Infrastructure</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/alb.svg" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="CloudScale Home">
+        <img class="brand-aws-logo" src="assets/icons/aws.svg" alt="Amazon Web Services logo" width="44" height="26" />
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-name">Cloud<span class="brand-accent">Scale</span></span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary Navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="#home">Home</a></li>
+          <li><a class="nav-link" href="#overview">Overview</a></li>
+          <li><a class="nav-link" href="#architecture">Architecture</a></li>
+          <li><a class="nav-link" href="#technology">Technology</a></li>
+          <li><a class="nav-link" href="#security">Security</a></li>
+          <li><a class="nav-link" href="#about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero Section -->
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="hero-bg-grid" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>AWS Load-Balanced Web Architecture</span>
+          </div>
+
+          <h1 class="hero-title" id="hero-title">
+            Building Scalable<br />
+            <span class="text-gradient">AWS Infrastructure</span>
+          </h1>
+
+          <p class="hero-description">
+            CloudScale demonstrates a load-balanced web hosting architecture using Amazon EC2, Red Hat Enterprise Linux 10, Apache HTTP Server and an AWS Application Load Balancer.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#architecture">Explore Architecture</a>
+            <a class="btn btn-secondary" href="#technology">Technology Stack</a>
+          </div>
+
+          <dl class="hero-metrics" aria-label="Architecture summary">
+            <div class="metric-item">
+              <dt>EC2 Instances</dt>
+              <dd>2 &times; RHEL 10</dd>
+            </div>
+            <div class="metric-item">
+              <dt>ALB Listener</dt>
+              <dd>HTTP Port 80</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Subnet Layout</dt>
+              <dd>2 Public AZs</dd>
+            </div>
+            <div class="metric-item">
+              <dt>EC2 Access</dt>
+              <dd>ALB SG Only</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Interactive Load Balancer Simulator Card -->
+        <aside class="hero-panel reveal" aria-label="Interactive Load Balancer Request Simulator">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <img class="icon-sm" src="assets/icons/alb.svg" alt="AWS Application Load Balancer icon" width="24" height="24" />
+              <span class="panel-title">ALB Traffic Simulator</span>
+            </div>
+            <span class="badge badge-healthy">Target Group Healthy</span>
+          </div>
+
+          <div class="panel-meta">
+            <div class="meta-row">
+              <span class="meta-label">Endpoint</span>
+              <code class="meta-value">http://cloudscale-alb.aws:80</code>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Routing</span>
+              <span class="meta-value">Round Robin &middot; HTTP TCP 80</span>
+            </div>
+          </div>
+
+          <div class="sim-targets">
+            <div class="sim-target is-active" id="sim-node-1" data-instance="1">
+              <img class="icon-md" src="assets/icons/ec2.svg" alt="Amazon EC2 Instance 1 icon" width="36" height="36" />
+              <div class="sim-target-info">
+                <span class="sim-target-name">EC2 Instance 1</span>
+                <span class="sim-target-sub">AZ-a &middot; RHEL 10 &middot; Apache</span>
+              </div>
+              <span class="sim-target-count" id="sim-count-1">1 hit</span>
+            </div>
+
+            <div class="sim-target" id="sim-node-2" data-instance="2">
+              <img class="icon-md" src="assets/icons/ec2.svg" alt="Amazon EC2 Instance 2 icon" width="36" height="36" />
+              <div class="sim-target-info">
+                <span class="sim-target-name">EC2 Instance 2</span>
+                <span class="sim-target-sub">AZ-b &middot; RHEL 10 &middot; Apache</span>
+              </div>
+              <span class="sim-target-count" id="sim-count-2">0 hits</span>
+            </div>
+          </div>
+
+          <div class="sim-response" id="sim-response" role="status" aria-live="polite">
+            <div class="sim-response-line">
+              <span class="http-ok">HTTP/1.1 200 OK</span>
+              <span id="sim-target-label">Served by EC2 Instance 1 (AZ-a)</span>
+            </div>
+            <div class="sim-response-line sim-muted">
+              <span>Content: Identical build</span>
+              <span id="sim-total-label">Requests: 1</span>
+            </div>
+          </div>
+
+          <button class="btn btn-panel" id="sim-send-btn" type="button">
+            Send Test HTTP Request
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Project Overview -->
+    <section class="section section-alt" id="overview" aria-labelledby="overview-title">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">Project Overview</p>
+          <h2 class="section-title" id="overview-title">Core Infrastructure Components</h2>
+          <p class="section-subtitle">
+            Each layer separates traffic distribution, compute hosting, and network enforcement to deliver reliable, horizontally scalable web hosting on AWS.
+          </p>
+        </div>
+
+        <div class="cards-grid cards-grid-3">
+          <article class="feature-card reveal">
+            <div class="card-icon-wrap icon-wrap-alb">
+              <img class="service-icon" src="assets/icons/alb.svg" alt="AWS Application Load Balancer official icon" width="48" height="48" />
+            </div>
+            <h3 class="card-title">Application Load Balancer</h3>
+            <p class="card-text">
+              Operates at Layer 7 (HTTP/HTTPS) with a port 80 listener that accepts incoming browser traffic and distributes requests across healthy instances in the registered Target Group.
+            </p>
+            <ul class="card-specs">
+              <li>Listener: HTTP TCP Port 80</li>
+              <li>Target Group health checks on <code>/</code></li>
+              <li>Cross-AZ traffic distribution</li>
+            </ul>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="card-icon-wrap icon-wrap-ec2">
+              <img class="service-icon" src="assets/icons/ec2.svg" alt="Amazon EC2 official architecture icon" width="48" height="48" />
+            </div>
+            <h3 class="card-title">Amazon EC2</h3>
+            <p class="card-text">
+              Two EC2 instances run <strong>Red Hat Enterprise Linux 10 (RHEL 10)</strong> and <strong>Apache HTTP Server</strong> across separate Availability Zones, each hosting identical website content.
+            </p>
+            <ul class="card-specs">
+              <li>OS: Red Hat Enterprise Linux 10</li>
+              <li>Web Server: Apache HTTP Server (<code>httpd</code>)</li>
+              <li>Identical document root across nodes</li>
+            </ul>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="card-icon-wrap icon-wrap-sec">
+              <img class="service-icon" src="assets/icons/security.svg" alt="AWS Security official architecture icon" width="48" height="48" />
+            </div>
+            <h3 class="card-title">Network Security</h3>
+            <p class="card-text">
+              Chained Security Groups inside a dedicated AWS VPC ensure public HTTP traffic enters only through the ALB, preventing direct public access to either EC2 web server.
+            </p>
+            <ul class="card-specs">
+              <li>ALB SG: HTTP 80 from <code>0.0.0.0/0</code></li>
+              <li>EC2 SG: HTTP 80 from ALB SG only</li>
+              <li>No direct public HTTP to EC2</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- AWS Infrastructure Architecture -->
+    <section class="section" id="architecture" aria-labelledby="architecture-title">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">AWS Infrastructure Architecture</p>
+          <h2 class="section-title" id="architecture-title">End-to-End Request Flow Diagram</h2>
+          <p class="section-subtitle">
+            Client / Web Browser &rarr; Internet &rarr; Security Group &rarr; Application Load Balancer &rarr; Target Group &rarr; EC2 Instance 1 &amp; EC2 Instance 2
+          </p>
+        </div>
+
+        <div class="diagram-toolbar reveal">
+          <div class="diagram-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-vpc"></span>AWS VPC Boundary</span>
+            <span class="legend-item"><span class="legend-swatch swatch-subnet"></span>Illustrative Public Subnets</span>
+            <span class="legend-item"><span class="legend-swatch swatch-flow"></span>HTTP TCP 80 Traffic</span>
+            <span class="legend-item"><span class="legend-swatch swatch-hc"></span>Health Check &amp; SG Gate</span>
+          </div>
+          <div class="diagram-controls">
+            <button class="btn btn-sm btn-primary" id="play-flow-btn" type="button">Animate Request Flow</button>
+            <button class="btn btn-sm btn-ghost" id="reset-flow-btn" type="button">Reset</button>
+          </div>
+        </div>
+
+        <!-- Architecture Canvas -->
+        <div class="arch-canvas reveal" role="region" aria-label="AWS Load Balanced Architecture Diagram">
+          <!-- Stage 1: External Traffic -->
+          <div class="arch-external">
+            <button class="arch-node node-external" type="button" data-step="1">
+              <span class="node-step-badge">1</span>
+              <div class="node-icon-box">
+                <img src="assets/icons/client.svg" alt="Client web browser icon" width="40" height="40" />
+              </div>
+              <span class="node-title">Client / Web Browser</span>
+              <span class="node-sub">Requests website over HTTP</span>
+            </button>
+
+            <div class="flow-connector" aria-hidden="true">
+              <span class="flow-label">HTTP :80</span>
+              <span class="flow-line"></span>
+            </div>
+
+            <button class="arch-node node-external" type="button" data-step="2">
+              <span class="node-step-badge">2</span>
+              <div class="node-icon-box">
+                <img src="assets/icons/internet.svg" alt="Public Internet icon" width="40" height="40" />
+              </div>
+              <span class="node-title">Internet</span>
+              <span class="node-sub">Public routing path</span>
+            </button>
+          </div>
+
+          <div class="flow-connector flow-connector-down" aria-hidden="true">
+            <span class="flow-label">To VPC / IGW</span>
+            <span class="flow-line"></span>
+          </div>
+
+          <!-- Stage 2: AWS VPC Boundary -->
+          <div class="vpc-boundary">
+            <div class="vpc-header">
+              <div class="vpc-badge">
+                <img class="icon-sm" src="assets/icons/vpc.svg" alt="Amazon VPC official icon" width="24" height="24" />
+                <span><strong>AWS VPC</strong> &middot; Public Subnets (Illustrative CIDR: <code>10.0.0.0/16</code>)</span>
+              </div>
+              <div class="igw-badge">
+                <img class="icon-xs" src="assets/icons/igw.svg" alt="AWS Internet Gateway icon" width="22" height="22" />
+                <span>Internet Gateway (IGW)</span>
+              </div>
+            </div>
+
+            <div class="vpc-flow-row">
+              <!-- Security Group (ALB) -->
+              <button class="arch-node node-sg" type="button" data-step="3">
+                <span class="node-step-badge badge-red">3</span>
+                <div class="node-icon-box">
+                  <img src="assets/icons/security.svg" alt="ALB Security Group icon" width="40" height="40" />
+                </div>
+                <span class="node-title">Security Group</span>
+                <span class="node-sub">ALB SG (<code>alb-sg</code>)</span>
+                <span class="node-rule">Inbound: HTTP TCP 80<br />Source: <code>0.0.0.0/0</code></span>
+              </button>
+
+              <div class="flow-connector" aria-hidden="true">
+                <span class="flow-label">Allow :80</span>
+                <span class="flow-line"></span>
+              </div>
+
+              <!-- Application Load Balancer -->
+              <button class="arch-node node-alb" type="button" data-step="4">
+                <span class="node-step-badge">4</span>
+                <div class="node-icon-box">
+                  <img src="assets/icons/alb.svg" alt="AWS Application Load Balancer icon" width="44" height="44" />
+                </div>
+                <span class="node-title">Application Load Balancer</span>
+                <span class="node-sub">HTTP Listener: Port 80</span>
+                <span class="node-pill">Layer 7 Routing</span>
+              </button>
+
+              <div class="flow-connector" aria-hidden="true">
+                <span class="flow-label">Forward</span>
+                <span class="flow-line"></span>
+              </div>
+
+              <!-- Target Group Wrapper + Two EC2 Instances inside Subnets/AZs -->
+              <div class="target-group-column">
+                <button class="arch-node node-tg" type="button" data-step="5">
+                  <span class="node-step-badge">5</span>
+                  <div class="tg-top">
+                    <span class="node-title">Target Group</span>
+                    <span class="badge badge-healthy">2 Healthy</span>
+                  </div>
+                  <span class="node-sub">Health Check: HTTP Port 80 &middot; Path <code>/</code></span>
+                </button>
+
+                <div class="tg-security-gate" aria-label="EC2 Security Group Enforcement">
+                  <img class="icon-xs" src="assets/icons/security.svg" alt="EC2 Security Group icon" width="20" height="20" />
+                  <span><strong>EC2 SG (<code>ec2-sg</code>):</strong> Inbound HTTP TCP 80 <em>only from ALB SG</em></span>
+                </div>
+
+                <div class="az-grid">
+                  <!-- AZ 1 / Subnet 1 -->
+                  <div class="az-box">
+                    <div class="az-label">
+                      <span>Availability Zone A</span>
+                      <span class="subnet-label">Public Subnet 1 &middot; <code>10.0.1.0/24</code></span>
+                    </div>
+                    <button class="arch-node node-ec2" type="button" data-step="6">
+                      <span class="node-step-badge">6</span>
+                      <div class="ec2-head">
+                        <img class="ec2-icon" src="assets/icons/ec2.svg" alt="Amazon EC2 Instance 1 icon" width="40" height="40" />
+                        <div class="ec2-meta">
+                          <span class="node-title">EC2 Instance 1</span>
+                          <span class="ec2-status"><span class="status-dot" aria-hidden="true"></span>In Service</span>
+                        </div>
+                      </div>
+                      <div class="ec2-stack">
+                        <span class="stack-chip">
+                          <img src="assets/icons/redhat.svg" alt="Red Hat logo" width="16" height="16" />
+                          RHEL 10
+                        </span>
+                        <span class="stack-chip">
+                          <img src="assets/icons/apache.svg" alt="Apache HTTP Server logo" width="16" height="16" />
+                          Apache
+                        </span>
+                      </div>
+                      <span class="node-identical">Identical Website Content</span>
+                    </button>
+                  </div>
+
+                  <!-- AZ 2 / Subnet 2 -->
+                  <div class="az-box">
+                    <div class="az-label">
+                      <span>Availability Zone B</span>
+                      <span class="subnet-label">Public Subnet 2 &middot; <code>10.0.2.0/24</code></span>
+                    </div>
+                    <button class="arch-node node-ec2" type="button" data-step="7">
+                      <span class="node-step-badge">7</span>
+                      <div class="ec2-head">
+                        <img class="ec2-icon" src="assets/icons/ec2.svg" alt="Amazon EC2 Instance 2 icon" width="40" height="40" />
+                        <div class="ec2-meta">
+                          <span class="node-title">EC2 Instance 2</span>
+                          <span class="ec2-status"><span class="status-dot" aria-hidden="true"></span>In Service</span>
+                        </div>
+                      </div>
+                      <div class="ec2-stack">
+                        <span class="stack-chip">
+                          <img src="assets/icons/redhat.svg" alt="Red Hat logo" width="16" height="16" />
+                          RHEL 10
+                        </span>
+                        <span class="stack-chip">
+                          <img src="assets/icons/apache.svg" alt="Apache HTTP Server logo" width="16" height="16" />
+                          Apache
+                        </span>
+                      </div>
+                      <span class="node-identical">Identical Website Content</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="vpc-footer-note">
+              <span class="warning-indicator" aria-hidden="true"></span>
+              <span><strong>Isolation Rule:</strong> Neither EC2 instance accepts public HTTP traffic directly. All browser requests traverse the ALB Security Group, ALB listener, Target Group, and EC2 Security Group.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step Detail Inspector -->
+        <div class="flow-inspector reveal" id="flow-inspector" aria-live="polite">
+          <div class="inspector-badge" id="inspector-step">Step 1 of 7</div>
+          <div class="inspector-body">
+            <h3 class="inspector-title" id="inspector-title">Client / Web Browser</h3>
+            <p class="inspector-desc" id="inspector-desc">
+              A user enters the CloudScale ALB DNS name in a web browser, initiating an HTTP request over TCP port 80. Click any node in the diagram or press "Animate Request Flow" to trace the full packet path.
+            </p>
+          </div>
+        </div>
+
+        <!-- Complete 9-Point Architecture Summary -->
+        <div class="flow-steps-grid reveal">
+          <div class="flow-step-card">
+            <span class="step-num">01</span>
+            <p>Client accesses the website through a web browser.</p>
+          </div>
+          <div class="flow-step-card">
+            <span class="step-num">02</span>
+            <p>Internet traffic reaches the AWS VPC via the Internet Gateway.</p>
+          </div>
+          <div class="flow-step-card">
+            <span class="step-num">03</span>
+            <p>ALB Security Group permits inbound HTTP TCP port 80 from <code>0.0.0.0/0</code>.</p>
+          </div>
+          <div class="flow-step-card">
+            <span class="step-num">04</span>
+            <p>Application Load Balancer receives the HTTP request on its port 80 listener.</p>
+          </div>
+          <div class="flow-step-card">
+            <span class="step-num">05</span>
+            <p>ALB forwards requests to the registered Target Group with port 80 health checks.</p>
+          </div>
+          <div class="flow-step-card">
+            <span class="step-num">06</span>
+            <p>Target Group contains two EC2 instances in separate Availability Zones.</p>
+          </div>
+          <div class="flow-step-card">
+            <span class="step-num">07</span>
+            <p>EC2 Instance 1 runs Red Hat Enterprise Linux 10 and Apache HTTP Server.</p>
+          </div>
+          <div class="flow-step-card">
+            <span class="step-num">08</span>
+            <p>EC2 Instance 2 runs Red Hat Enterprise Linux 10 and Apache HTTP Server.</p>
+          </div>
+          <div class="flow-step-card">
+            <span class="step-num">09</span>
+            <p>Both EC2 instances serve identical website content to end users.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technology Stack -->
+    <section class="section section-alt" id="technology" aria-labelledby="technology-title">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">Technology Stack</p>
+          <h2 class="section-title" id="technology-title">Platforms &amp; Web Technologies</h2>
+          <p class="section-subtitle">
+            Built with enterprise-grade cloud infrastructure, stable Linux hosting, and clean standards-compliant frontend code with zero heavy runtime frameworks.
+          </p>
+        </div>
+
+        <div class="tech-grid">
+          <article class="tech-card reveal">
+            <div class="tech-logo-box">
+              <img class="tech-logo tech-logo-wide" src="assets/icons/aws.svg" alt="Amazon Web Services official logo" width="84" height="50" />
+            </div>
+            <h3 class="tech-name">AWS</h3>
+            <p class="tech-role">Cloud Platform</p>
+            <p class="tech-desc">Hosts the VPC, Internet Gateway, Application Load Balancer, Target Group, Security Groups, and EC2 compute instances.</p>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-logo-box">
+              <img class="tech-logo" src="assets/icons/redhat.svg" alt="Red Hat Enterprise Linux logo" width="58" height="58" />
+            </div>
+            <h3 class="tech-name">Red Hat Enterprise Linux 10</h3>
+            <p class="tech-role">Operating System</p>
+            <p class="tech-desc">Provides a hardened, enterprise-supported OS environment across both Amazon EC2 web server instances.</p>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-logo-box">
+              <img class="tech-logo" src="assets/icons/linux.svg" alt="Linux Tux logo" width="58" height="58" />
+            </div>
+            <h3 class="tech-name">Linux</h3>
+            <p class="tech-role">Kernel &amp; Runtime</p>
+            <p class="tech-desc">Powers systemd service management, SELinux policy controls, networking, and reliable long-running web processes.</p>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-logo-box">
+              <img class="tech-logo" src="assets/icons/apache.svg" alt="Apache HTTP Server logo" width="58" height="58" />
+            </div>
+            <h3 class="tech-name">Apache HTTP Server</h3>
+            <p class="tech-role">Web Server (<code>httpd</code>)</p>
+            <p class="tech-desc">Serves identical static HTML, CSS, JS, and SVG assets on TCP port 80 from <code>/var/www/html</code> on both nodes.</p>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-logo-box">
+              <img class="tech-logo" src="assets/icons/html5.svg" alt="HTML5 logo" width="58" height="58" />
+            </div>
+            <h3 class="tech-name">HTML5</h3>
+            <p class="tech-role">Semantic Structure</p>
+            <p class="tech-desc">Accessible landmark regions, descriptive metadata, and clean markup engineered for fast direct serving by Apache.</p>
+          </article>
+
+          <article class="tech-card reveal">
+            <div class="tech-logo-box">
+              <img class="tech-logo" src="assets/icons/css3.svg" alt="CSS3 logo" width="58" height="58" />
+            </div>
+            <h3 class="tech-name">CSS3</h3>
+            <p class="tech-role">Responsive Styling</p>
+            <p class="tech-desc">Modern CSS Grid, Flexbox, custom properties, smooth transitions, and mobile-first responsive breakpoints.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security Configuration -->
+    <section class="section" id="security" aria-labelledby="security-title">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">Security Configuration</p>
+          <h2 class="section-title" id="security-title">Defense-in-Depth Network Controls</h2>
+          <p class="section-subtitle">
+            Strict Security Group chaining guarantees that public HTTP requests reach the Apache servers only through the managed Application Load Balancer.
+          </p>
+        </div>
+
+        <!-- Security Rules Matrix Table -->
+        <div class="table-card reveal">
+          <div class="table-card-header">
+            <div class="panel-title-group">
+              <img class="icon-sm" src="assets/icons/security.svg" alt="AWS Security icon" width="24" height="24" />
+              <h3>Security Group Inbound Rules</h3>
+            </div>
+            <span class="badge badge-demo">Public HTTP Demonstration</span>
+          </div>
+          <div class="table-responsive">
+            <table class="rules-table">
+              <thead>
+                <tr>
+                  <th scope="col">Security Group</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Protocol / Port</th>
+                  <th scope="col">Allowed Source</th>
+                  <th scope="col">Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>alb-sg</code> (ALB)</td>
+                  <td>HTTP</td>
+                  <td>TCP <code>80</code></td>
+                  <td><code>0.0.0.0/0</code></td>
+                  <td>Accepts public browser requests for this HTTP demo.</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><code>ec2-sg</code> (EC2 &times; 2)</td>
+                  <td>HTTP</td>
+                  <td>TCP <code>80</code></td>
+                  <td><code>sg-alb</code> (ALB SG ID)</td>
+                  <td>Permits web traffic <strong>only</strong> from the Application Load Balancer.</td>
+                </tr>
+                <tr>
+                  <td><code>ec2-sg</code> (Optional Admin)</td>
+                  <td>SSH</td>
+                  <td>TCP <code>22</code></td>
+                  <td><code>&lt;Admin-IP&gt;/32</code></td>
+                  <td>Restricted administration only; prefer SSM Session Manager in production.</td>
+                </tr>
+                <tr>
+                  <td><code>ec2-sg</code> (Blocked)</td>
+                  <td>HTTP</td>
+                  <td>TCP <code>80</code></td>
+                  <td><span class="status-denied">0.0.0.0/0 Denied</span></td>
+                  <td>Direct public HTTP traffic to EC2 instances is strictly disallowed.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="security-grid">
+          <article class="security-card reveal">
+            <h3>ALB Security Group</h3>
+            <p>
+              Acts as the public-facing firewall for the load balancer, allowing inbound HTTP TCP port 80 from <code>0.0.0.0/0</code> for this demonstration. For production workloads, terminate TLS/HTTPS on port 443 using AWS Certificate Manager and redirect port 80 to 443.
+            </p>
+          </article>
+
+          <article class="security-card security-card-accent reveal">
+            <h3>EC2 Security Group</h3>
+            <p>
+              Configured to reference the <strong>ALB Security Group ID</strong> as its sole inbound HTTP source on TCP port 80. Because it does not allow <code>0.0.0.0/0</code>, external clients cannot bypass the load balancer to reach Apache directly.
+            </p>
+          </article>
+
+          <article class="security-card reveal">
+            <h3>Target Group Health Checks</h3>
+            <p>
+              The ALB continuously sends HTTP <code>GET /</code> health check probes on port 80 to both registered EC2 instances. If Apache stops responding on either server, traffic is automatically routed solely to the healthy target.
+            </p>
+          </article>
+
+          <article class="security-card reveal">
+            <h3>VPC Networking</h3>
+            <p>
+              Resources reside inside a custom AWS VPC using two illustrative public subnets distributed across separate Availability Zones. An Internet Gateway and associated route table provide external reachability exclusively for the ALB ingress layer.
+            </p>
+          </article>
+
+          <article class="security-card reveal">
+            <h3>Restricted Inbound Access</h3>
+            <p>
+              Enforces least-privilege access at both the AWS Security Group level and the RHEL 10 OS layer (<code>firewalld</code> and SELinux). Unnecessary ports remain closed, keeping the attack surface minimal and auditable.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- About CloudScale -->
+    <section class="section section-alt" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-content reveal">
+            <p class="section-kicker">About CloudScale</p>
+            <h2 class="section-title" id="about-title">Why Load-Balanced Architecture Matters</h2>
+            <p class="about-text">
+              <strong>CloudScale</strong> was designed as a clean, practical AWS cloud engineering project demonstrating how a single Application Load Balancer coordinates multiple EC2 web servers into one resilient entry point.
+            </p>
+            <p class="about-text">
+              Instead of relying on a single server that becomes a single point of failure, incoming HTTP requests arrive at the ALB listener on port 80. The load balancer evaluates the health of each registered EC2 instance in its Target Group and distributes traffic between both RHEL 10 Apache nodes hosting identical content.
+            </p>
+            <p class="about-text">
+              If one instance undergoes maintenance, patching, or experiences an unexpected outage, the ALB automatically directs 100% of user traffic to the remaining healthy instance—preserving uptime and ensuring seamless user delivery.
+            </p>
+          </div>
+
+          <aside class="about-card reveal" aria-label="Deployment summary">
+            <div class="about-card-head">
+              <img src="assets/icons/vpc.svg" alt="Amazon VPC icon" width="32" height="32" />
+              <h3>Deployment Profile</h3>
+            </div>
+            <dl class="profile-list">
+              <div>
+                <dt>Project Name</dt>
+                <dd>CloudScale</dd>
+              </div>
+              <div>
+                <dt>Compute Fleet</dt>
+                <dd>2 &times; Amazon EC2 (RHEL 10)</dd>
+              </div>
+              <div>
+                <dt>Web Server</dt>
+                <dd>Apache HTTP Server (<code>httpd</code>)</dd>
+              </div>
+              <div>
+                <dt>Document Root</dt>
+                <dd><code>/var/www/html</code></dd>
+              </div>
+              <div>
+                <dt>Ingress Layer</dt>
+                <dd>AWS Application Load Balancer (HTTP :80)</dd>
+              </div>
+              <div>
+                <dt>Target Health Check</dt>
+                <dd>HTTP Port 80 &middot; Status 200 OK</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img class="footer-aws-logo" src="assets/icons/aws.svg" alt="Amazon Web Services logo" width="38" height="22" />
+        <span class="footer-copy">&copy; 2026 CloudScale | AWS Cloud Infrastructure Project</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer Navigation">
+        <a href="#overview">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#technology">Technology</a>
+        <a href="#security">Security</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/js/script.js"></script>
+</body>
+</html>
